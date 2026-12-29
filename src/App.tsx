@@ -97,7 +97,12 @@ export function App() {
         }}
       />
 
-      {/* Horizontal Live Matches Ticker */}
+      {import.meta.env.MODE === 'demo' && (
+        <p className="bg-emerald-950 text-emerald-200 text-center text-sm p-2">
+          Interactive demo · Sample scores · SQL bookmarks stay in this browser
+        </p>
+      )}
+
       <LiveTicker
         matches={matches}
         selectedMatchId={selectedMatchId}
@@ -198,7 +203,7 @@ export function App() {
             <span>Real-Time Cricket Insights & SQL-Based Analytics</span>
           </div>
 
-          <div className="flex items-center gap-6 text-slate-400">
+          <div className="flex flex-wrap justify-center items-center gap-x-3 gap-y-2 sm:gap-6 text-slate-400">
             <button onClick={() => setActiveTab('3d')} className="hover:text-emerald-400 transition-colors">
               3D Stadium & Hawkeye
             </button>

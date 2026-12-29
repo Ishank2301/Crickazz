@@ -74,13 +74,13 @@ export const LiveMatchPage: React.FC<LiveMatchPageProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white uppercase tracking-wider">Cricbuzz REST API</span>
+              <span className="text-xs font-bold text-white uppercase tracking-wider">Match replay</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                ACTIVE
+                SAMPLE
               </span>
             </div>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Live tournament feeds synced with local SQLite relational database
+              Explore seeded matches and practice scoring locally.
             </p>
           </div>
         </div>
@@ -112,7 +112,7 @@ export const LiveMatchPage: React.FC<LiveMatchPageProps> = ({
             </button>
           </div>
 
-          {/* RapidAPI Key Settings */}
+          {import.meta.env.MODE !== 'demo' && (
           <button
             onClick={() => setIsApiModalOpen(true)}
             className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition flex items-center gap-1.5 text-xs font-semibold"
@@ -120,7 +120,7 @@ export const LiveMatchPage: React.FC<LiveMatchPageProps> = ({
           >
             <Key className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden sm:inline">API Config</span>
-          </button>
+          </button>)}
         </div>
       </div>
 

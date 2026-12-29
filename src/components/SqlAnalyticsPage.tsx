@@ -112,7 +112,7 @@ export const SqlAnalyticsPage: React.FC = () => {
         difficulty: activeQuestion ? activeQuestion.difficulty : 'Custom',
         description: activeQuestion ? activeQuestion.question : 'Custom saved query',
       });
-      setSaveSuccessMsg('Query bookmarked to your account.');
+      setSaveSuccessMsg('Query saved.');
       await loadSavedQueries(currentUser.uid);
       setTimeout(() => setSaveSuccessMsg(null), 3000);
     } catch (err: any) {
@@ -257,10 +257,10 @@ export const SqlAnalyticsPage: React.FC = () => {
       </div>
 
       {/* Voice Search & Speech-to-Text Bar */}
-      <VoiceSearchTranscribe
+      {import.meta.env.MODE !== 'demo' && <VoiceSearchTranscribe
         onTranscribeComplete={handleVoiceTranscribed}
         placeholder="Speak a cricket query (e.g. 'Show total wins per team' or 'List players by role')..."
-      />
+      />}
 
       {/* Main Split Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -319,7 +319,7 @@ export const SqlAnalyticsPage: React.FC = () => {
                   <Bookmark className="w-6 h-6 text-slate-600 mx-auto mb-2" />
                   <p className="font-medium text-slate-400">No saved queries yet</p>
                   <p className="text-[11px] text-slate-500 mt-1">
-                    Execute any query and click "Save to Cloud" to keep it here.
+                    Execute any query and click "Save Query" to keep it here.
                   </p>
                 </div>
               ) : (

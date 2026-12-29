@@ -91,21 +91,21 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-50 bg-[#0b0f19]/95 backdrop-blur-md border-b border-slate-800/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-8 h-16">
+        <div className="flex flex-wrap items-center justify-between gap-2 min-h-16 py-2">
           {/* Zone 1: Single text element wordmark */}
           <button
             onClick={() => {
               setActiveTab('home');
               sounds.playClick();
             }}
-            className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 flex items-center gap-1.5 focus:outline-none"
+            className="text-sm sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 flex items-center gap-1.5 focus:outline-none"
           >
             <span className="font-sports text-2xl tracking-wide uppercase text-slate-100">Cricbuzz</span>
             <span className="font-sports text-2xl tracking-wide uppercase text-emerald-500">LiveStats</span>
           </button>
 
           {/* Zone 2: Concise single-line text navigation links */}
-          <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-slate-400">
+          <nav className="hidden xl:flex items-center gap-7 text-[13px] font-medium text-slate-400">
             {navLinks.map((link) => {
               const isActive = activeTab === link.id;
               return (
@@ -128,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Zone 3: Primary action & User account */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-3 min-w-0">
             {/* Theme Toggle: Slate Dark vs Emerald High-Contrast Green */}
             <button
               onClick={toggleTheme}
@@ -181,7 +181,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {/* Auth Profile / Sign In */}
-            {currentUser ? (
+            {import.meta.env.MODE === 'demo' ? null : currentUser ? (
               <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-md px-2.5 py-1.5 text-xs">
                 {currentUser.photoURL ? (
                   <img
@@ -222,7 +222,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setActiveTab('analytics');
                 sounds.playClick();
               }}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-md hover:bg-emerald-500 active:bg-emerald-700 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-sm"
+              className="hidden sm:flex px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-md hover:bg-emerald-500 active:bg-emerald-700 transition-colors whitespace-nowrap shrink-0 items-center gap-1.5 shadow-sm"
             >
               <Terminal className="w-3.5 h-3.5" />
               <span>25 SQL Queries</span>
@@ -231,7 +231,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Mobile Navigation bar for smaller screens */}
-        <div className="md:hidden flex items-center gap-1 overflow-x-auto pb-2 scrollbar-none border-t border-slate-800/60 pt-2 text-xs font-medium">
+        <div className="xl:hidden flex items-center gap-1 overflow-x-auto pb-2 scrollbar-none border-t border-slate-800/60 pt-2 text-xs font-medium">
           {navLinks.map((link) => (
             <button
               key={link.id}

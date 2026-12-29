@@ -440,7 +440,7 @@ export function DiagnosticsPage() {
 
       try {
         if (test.id === 'wasm-magic') {
-          const res = await fetch('/sql-wasm.wasm');
+          const res = await fetch('./sql-wasm.wasm');
           if (!res.ok) throw new Error(`HTTP ${res.status} when fetching /sql-wasm.wasm`);
           const buf = await res.arrayBuffer();
           const magic = new Uint8Array(buf.slice(0, 4));

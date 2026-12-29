@@ -1,5 +1,11 @@
 # 🏏 Cricbuzz LiveStats: Real-Time Cricket Insights & SQL-Based Analytics
 
+**[Live Demo](https://ishank2301.github.io/Crickazz/)**
+
+Explore sample matches and run SQL in your browser with SQLite WebAssembly. Saved queries stay here. The demo disables Google sign-in, live credentials and voice transcription. Run the separate Streamlit app or transcription server locally. Only the transcription server requires GEMINI_API_KEY.
+
+Run the React and TypeScript dashboard with Node.js 24, `npm ci` and `npm run dev`. Run `npm test` and `npm run build` for checks. Use `npm run build:demo` to generate the credential-free GitHub Pages site in `dist/`. No environment variables are required for the demo.
+
 A comprehensive sports analytics and database engineering dashboard integrating live Cricbuzz match data with a relational SQL database to create an interactive multi-page web application.
 
 ---

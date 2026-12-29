@@ -65,10 +65,8 @@ export function getCacheMetrics(): CacheMetrics {
 
 export async function fetchValidWasmBinary(): Promise<ArrayBuffer> {
   const candidateUrls = [
-    '/sql-wasm.wasm',
-    '/sql-wasm-browser.wasm',
-    'https://cdn.jsdelivr.net/npm/sql.js@1.15.1/dist/sql-wasm.wasm',
-    'https://unpkg.com/sql.js@1.15.1/dist/sql-wasm.wasm',
+    './sql-wasm.wasm',
+    './sql-wasm-browser.wasm',
   ];
 
   for (const url of candidateUrls) {
