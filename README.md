@@ -1,6 +1,8 @@
 # Crickazz
 
-The [live Crickazz scoreboard](https://crickazz.vercel.app/) uses React, Node and PostgreSQL for durable scores, match status and competition totals. The [production health check](https://crickazz.vercel.app/api/health) reports the active database engine. Local development defaults to SQLite. The default bundle contains no sample matches, browser database or browser-held provider key. Authorized scorers can publish and edit scores. The optional Cricbuzz integration imports provider scores on demand and marks them separately. Every record displays its last update time.
+**[Live Demo](https://crickazz.vercel.app/)**
+
+The application uses React, Node and PostgreSQL for durable scores, match status and competition totals. The [production health check](https://crickazz.vercel.app/api/health) reports the active database engine. Local development defaults to SQLite. The default bundle contains no sample matches, browser database or browser-held provider key. Authorized scorers can publish and edit scores. The optional Cricbuzz integration imports provider scores on demand and marks them separately. Every record displays its last update time.
 
 The [previous address](https://ishank2301.github.io/Crickazz/) redirects to the live scorer. See the [deployment guide](DEPLOYMENT.md) for the server and persistence checks.
 
