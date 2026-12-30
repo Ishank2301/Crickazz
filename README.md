@@ -1,14 +1,18 @@
-# 🏏 Cricbuzz LiveStats: Real-Time Cricket Insights & SQL-Based Analytics
+# Crickazz
 
-**[Live Demo](https://ishank2301.github.io/Crickazz/)**
+Crickazz serves a React and TypeScript match centre from Node.js 24. SQLite stores scores, match status and competition totals across restarts. The default bundle contains no sample matches, browser database or browser-held provider key. Authorized scorers can publish and edit scores. The optional Cricbuzz integration imports provider scores on demand and marks them separately. Every record displays its last update time.
 
-Explore sample matches and run SQL in your browser with SQLite WebAssembly. Saved queries stay here. The demo disables Google sign-in, live credentials and voice transcription. Run the separate Streamlit app or transcription server locally. Only the transcription server requires GEMINI_API_KEY.
+The [legacy Pages walkthrough](https://ishank2301.github.io/Crickazz/) shows the older sample interface. Static hosting cannot run the new service. See the [deployment guide](DEPLOYMENT.md) for the server and persistence checks.
 
-Run the React and TypeScript dashboard with Node.js 24, `npm ci` and `npm run dev`. Run `npm test` and `npm run build` for checks. Use `npm run build:demo` to generate the credential-free GitHub Pages site in `dist/`. No environment variables are required for the demo.
+## Run the scoreboard
 
-A comprehensive sports analytics and database engineering dashboard integrating live Cricbuzz match data with a relational SQL database to create an interactive multi-page web application.
+Use Node.js 24. Run `npm ci`, `npm test` and `npm run build`. Set a private `SCORER_TOKEN` with at least 32 random characters in the server environment, choose a writable `DATA_DIR`, then run `npm start`. Alternatively, copy `.env.example` to a private `.env` and run `node --env-file=.env server.ts`. Visit [the dashboard](http://127.0.0.1:3000/) or [database readiness](http://127.0.0.1:3000/api/health). During frontend development `npm run dev` proxies API requests to the server on port 3000.
 
----
+Under **Scorer tools**, enter the scorer token and record a match. Records are public. The token remains in memory only while scoring. If the server has `RAPIDAPI_KEY`, scorers can request an import from the Cricbuzz Cricket provider. A failed import leaves existing scores unchanged and returns an explicit error. Optional protected transcription requires `GEMINI_API_KEY` and `GEMINI_TRANSCRIBE_MODEL`.
+
+## Separate learning materials
+
+The Streamlit project and SQL exercises below are separate from the production scoreboard. The historical simulator source remains outside the production entry point. The public service executes only prepared queries against the match store.
 
 ## 🎯 Problem Statement & Skills Takeaway
 
@@ -135,11 +139,3 @@ streamlit run main.py
 ```
 
 The application will open automatically in your browser at `http://localhost:8501`.
-
-### Web / Node.js Deployment (Alternative)
-
-```bash
-npm install
-npm run dev
-```
-Runs at `http://localhost:3000`.

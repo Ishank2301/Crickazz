@@ -14,3 +14,6 @@ dist-ssr
 bun.lock
 public/assets/
 .playwright-cli
+
+/data/
+*.sqlite3*

@@ -10,3 +10,10 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 *.local
+
+**/.env*
+**/.git
+**/*.db
+**/*.sqlite3*
+/data
+**/node_modules
