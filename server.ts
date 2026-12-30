@@ -1,3 +1,4 @@
+import { PostgresScores } from './postgres.ts';
 import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
@@ -9,7 +10,8 @@ const scorer = process.env.SCORER_TOKEN || '';
 const rapid = process.env.RAPIDAPI_KEY;
 const allowedOrigin = process.env.DASHBOARD_ORIGIN;
 const root = path.resolve('dist');
-const db = new ScoreStore(process.env.DATA_DIR || './data');
+if (process.env.VERCEL && !process.env.DATABASE_URL) throw Error('Production requires DATABASE_URL');
+const db = process.env.DATABASE_URL ? new PostgresScores(process.env.DATABASE_URL) : new ScoreStore(process.env.DATA_DIR || './data');
 const files: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2',
@@ -43,7 +45,7 @@ async function syncFeed() {
   return feedRows(await response.json());
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handler(req: http.IncomingMessage, res: http.ServerResponse) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Cache-Control', 'no-store');
@@ -62,15 +64,17 @@ const server = http.createServer(async (req, res) => {
     }
     if (method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
     if (['/health','/healthz','/api/health'].includes(pathname)) {
-      db.ready();
+      await db.ready();
       if (!ready()) return send(503, { error: 'Scorer access must be configured.' });
-      return send(200, { status: 'ok', database: 'ok', feedConfigured: Boolean(rapid) });
+      return send(200, { status: 'ok', database: 'ok', engine: db instanceof PostgresScores ? 'postgresql' : 'sqlite', feedConfigured: Boolean(rapid) });
     }
     if (pathname === '/api/matches' && method === 'GET') {
-      return send(200, { ...db.board(), feedConfigured: Boolean(rapid) });
+      await db.ready();
+      return send(200, { ...await db.board(), feedConfigured: Boolean(rapid) });
     }
     if (pathname.startsWith('/api/')) {
       if (!authenticated(req.headers.authorization)) return send(401, { error: 'Enter a valid scorer token.' });
+      await db.ready();
       if (pathname === '/api/transcribe' && method === 'POST') {
         const apiKey = process.env.GEMINI_API_KEY;
         const model = process.env.GEMINI_TRANSCRIBE_MODEL;
@@ -98,24 +102,24 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname === '/api/sync' && method === 'POST') {
         if (!rapid) return send(503, { error: 'Configure RAPIDAPI_KEY on the server.' });
-        if (Date.now() < nextSync) return send(429, { error: 'Wait one minute between imports.' });
+        if (db instanceof PostgresScores ? !(await db.claimSync()) : Date.now() < nextSync) return send(429, { error: 'Wait one minute between imports.' });
         nextSync = Date.now() + 60000;
         let rows;
         try { rows = await syncFeed(); }
         catch { return send(502, { error: 'Feed unavailable. Existing records are unchanged.' }); }
-        db.save(rows);
+        await db.save(rows);
         return send(200, { count: rows.length });
       }
       if (pathname === '/api/matches' && method === 'POST') {
         const row = scorerInput(await body(req));
-        db.save([row]);
+        await db.save([row]);
         return send(201, row);
       }
       const id = pathname.match(/^\/api\/matches\/([a-f0-9-]{36})$/)?.[1];
       if (id && (method === 'PUT' || method === 'DELETE')) {
         const input = await body(req);
         if (typeof input?.updatedAt !== 'string') return send(400, { error: 'Missing record version.' });
-        const saved = method === 'PUT' ? db.edit(id, scorerInput(input), input.updatedAt) : db.remove(id, input.updatedAt);
+        const saved = method === 'PUT' ? await db.edit(id, scorerInput(input), input.updatedAt) : await db.remove(id, input.updatedAt);
         if (!saved) return send(409, { error: 'Record changed. Refresh before editing.' });
         return send(200, { status: 'ok' });
       }
@@ -135,5 +139,5 @@ const server = http.createServer(async (req, res) => {
     }
     return send(503, { error: 'Score database unavailable.' });
   }
-});
-server.listen(port, process.env.HOST || '127.0.0.1');
+}
+if (!process.env.VERCEL) http.createServer(handler).listen(port, process.env.HOST || '127.0.0.1');

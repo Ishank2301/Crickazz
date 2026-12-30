@@ -17,6 +17,7 @@
     "firebase": "^13.1.0",
     "framer-motion": "^14.7.1",
     "lucide-react": "^1.16.0",
+    "postgres": "^3.4.12",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.10.1",

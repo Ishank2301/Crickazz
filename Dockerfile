@@ -30,7 +30,7 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 DATA_DIR=/data
 COPY --from=node-builder /app/package*.json ./
 COPY --from=node-builder /app/node_modules ./node_modules
 COPY --from=node-builder /app/dist ./dist
-COPY --from=node-builder /app/server.ts /app/scores.ts ./
+COPY --from=node-builder /app/server.ts /app/scores.ts /app/postgres.ts ./
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 3000

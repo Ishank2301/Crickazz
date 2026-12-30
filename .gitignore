@@ -17,3 +17,7 @@ public/assets/
 
 /data/
 *.sqlite3*
+
+.vercel
+.env*
+!.env.example

@@ -2,6 +2,10 @@
 
 ## Production scoreboard
 
+On Vercel, deploy the repository root with the Vite preset. The Node function in `api/index.mjs` serves `/api/*`. Connect a dedicated Neon database through Vercel for production and add a private `SCORER_TOKEN`. The server requires `DATABASE_URL` on Vercel. Verify `engine` is `postgresql` in `/api/health`. Use a separate database and token for previews.
+
+## Self-hosted SQLite
+
 Use a single Linux container with a durable, writable volume at `/data`. Node.js 24 runs the TypeScript entry point directly and serves the compiled React frontend from the same origin. Terminate TLS and apply request limits at the gateway. Static hosting cannot run SQLite or protect scorer writes.
 
 ```sh
@@ -14,6 +18,7 @@ Provide separate secrets and volumes in production, preview and development. Sta
 | Variable | Setting |
 |---|---|
 | SCORER_TOKEN | Required owner secret with at least 32 random characters. All writes and paid calls require a scoped bearer header. Keep it out of frontend variables. |
+| DATABASE_URL | Server-only PostgreSQL connection URL with TLS. When supplied, overrides DATA_DIR. |
 | DATA_DIR | Writable volume for crickazz.sqlite3. Back up the database before upgrades. |
 | PORT and HOST | Defaults to 127.0.0.1 on port 3000 locally. In containers use 0.0.0.0 and the host-assigned port. |
 | RAPIDAPI_KEY | Server-side key with Cricbuzz Cricket access. Optional for manual scoring. Only scorers may request a feed import, at most once per minute. |
