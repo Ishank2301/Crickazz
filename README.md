@@ -2,9 +2,20 @@
 
 **[Live Demo](https://crickazz.vercel.app/)**
 
-The application uses React, Node and PostgreSQL for durable scores, match status and competition totals. The [production health check](https://crickazz.vercel.app/api/health) reports the active database engine. Local development defaults to SQLite. The default bundle contains no sample matches, browser database or browser-held provider key. Authorized scorers can publish and edit scores. The optional Cricbuzz integration imports provider scores on demand and marks them separately. Every record displays its last update time.
+The application uses React, Node and PostgreSQL for durable scores, match status and competition totals. The [production health check](https://crickazz.vercel.app/api/health) reports the active database engine. Local development defaults to SQLite. The default bundle contains no sample matches, browser database or browser-held provider key. Authorized scorers can publish and edit scores. The optional Cricbuzz integration imports provider scores on demand and marks them separately. The board returns up to 100 recent matches with update times. Its totals cover the full store.
 
 The [previous address](https://ishank2301.github.io/Crickazz/) redirects to the live scorer. See the [deployment guide](DEPLOYMENT.md) for the server and persistence checks.
+
+For Vercel, configure a dedicated PostgreSQL connection through `DATABASE_URL` and a distinct `SCORER_TOKEN` in each environment. The serverless entry point is `api/index.mjs`. The health response reports whether the feed key is configured. Provider access requires a separate import check.
+
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work and release checks
+
+1. **Harden** — Make concurrent edits and provider imports predictable.
+2. **Deliver** — Verify database parity before releasing the scoreboard.
+3. **Measure** — Measure score freshness separately from provider availability.
+4. **Expand** — Add a replayable scoring timeline and live spectator updates.
 
 ## Run the scoreboard
 
