@@ -37,5 +37,6 @@ jobs:
           docker compose --profile postgres down
           docker compose --profile sqlite up --build --wait
           docker compose --profile sqlite restart sqlite
-          curl --retry 10 --retry-connrefused --fail http://127.0.0.1:3000/api/health
+          docker compose --profile sqlite up --wait sqlite
+          curl --retry 10 --retry-all-errors --retry-connrefused --fail http://127.0.0.1:3000/api/health
           docker compose --profile sqlite down -v
