@@ -3,7 +3,7 @@ import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ScoreStore, feedRows, scorerInput } from './scores.ts';
+import { ScoreStore, readCursor, feedRows, scorerInput } from './scores.ts';
 
 const port = Number(process.env.PORT || '3000');
 const scorer = process.env.SCORER_TOKEN || '';
@@ -54,7 +54,8 @@ export async function handler(req: http.IncomingMessage, res: http.ServerRespons
     res.end(JSON.stringify(value));
   }
   try {
-    const pathname = decodeURIComponent(new URL(req.url || '/', 'http://localhost').pathname);
+    const url = new URL(req.url || '/', 'http://localhost');
+    const pathname = decodeURIComponent(url.pathname);
     const method = req.method;
     if (allowedOrigin && req.headers.origin === allowedOrigin) {
       res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
@@ -70,7 +71,7 @@ export async function handler(req: http.IncomingMessage, res: http.ServerRespons
     }
     if (pathname === '/api/matches' && method === 'GET') {
       await db.ready();
-      return send(200, { ...await db.board(), feedConfigured: Boolean(rapid) });
+      return send(200, { ...await db.board(readCursor(url.searchParams.get('cursor'))), feedConfigured: Boolean(rapid) });
     }
     if (pathname.startsWith('/api/')) {
       if (!authenticated(req.headers.authorization)) return send(401, { error: 'Enter a valid scorer token.' });
@@ -108,7 +109,7 @@ export async function handler(req: http.IncomingMessage, res: http.ServerRespons
         try { rows = await syncFeed(); }
         catch { return send(502, { error: 'Feed unavailable. Existing records are unchanged.' }); }
         await db.save(rows);
-        return send(200, { count: rows.length });
+        return send(200, { count: rows.length, empty: rows.length === 0 });
       }
       if (pathname === '/api/matches' && method === 'POST') {
         const row = scorerInput(await body(req));
@@ -118,9 +119,9 @@ export async function handler(req: http.IncomingMessage, res: http.ServerRespons
       const id = pathname.match(/^\/api\/matches\/([a-f0-9-]{36})$/)?.[1];
       if (id && (method === 'PUT' || method === 'DELETE')) {
         const input = await body(req);
-        if (typeof input?.updatedAt !== 'string') return send(400, { error: 'Missing record version.' });
-        const saved = method === 'PUT' ? await db.edit(id, scorerInput(input), input.updatedAt) : await db.remove(id, input.updatedAt);
-        if (!saved) return send(409, { error: 'Record changed. Refresh before editing.' });
+        if (!Number.isSafeInteger(input?.revision) || input.revision < 1 || input.revision > 2147483647) return send(400, { error: 'Missing record version.' });
+        const saved = method === 'PUT' ? await db.edit(id, scorerInput(input), input.revision) : await db.remove(id, input.revision);
+        if (!saved) return send(409, { error: 'This match changed. Reload before editing.', current: await db.current(id) });
         return send(200, { status: 'ok' });
       }
       return send(404, { error: 'Unknown endpoint' });

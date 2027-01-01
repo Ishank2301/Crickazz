@@ -2,7 +2,7 @@
 
 **[Live Demo](https://crickazz.vercel.app/)**
 
-The application uses React, Node and PostgreSQL for durable scores, match status and competition totals. The [production health check](https://crickazz.vercel.app/api/health) reports the active database engine. Local development defaults to SQLite. The default bundle contains no sample matches, browser database or browser-held provider key. Authorized scorers can publish and edit scores. The optional Cricbuzz integration imports provider scores on demand and marks them separately. The board returns up to 100 recent matches with update times. Its totals cover the full store.
+The application uses React, Node and PostgreSQL for durable scores, match status and competition totals. The [production health check](https://crickazz.vercel.app/api/health) reports the active database engine. Local development defaults to SQLite. The default bundle contains no sample matches, browser database or browser-held provider key. Authorized scorers can publish and edit scores. The optional Cricbuzz integration imports provider scores on demand and marks them separately. The board returns 100 matches per page, newest first. Use **Older matches** or pass the previous `nextCursor` to `GET /api/matches?cursor=…`. Refresh to return to the newest page. Its totals cover the full store.
 
 The [previous address](https://ishank2301.github.io/Crickazz/) redirects to the live scorer. See the [deployment guide](DEPLOYMENT.md) for the server and persistence checks.
 
@@ -12,7 +12,7 @@ For Vercel, configure a dedicated PostgreSQL connection through `DATABASE_URL` a
 
 [Engineering roadmap](ROADMAP.md) · Planned work and release checks
 
-1. **Harden** — Make concurrent edits and provider imports predictable.
+1. **Harden** — Scorer edits and deletes require the saved numeric `revision`. A stale request returns HTTP 409 and the latest row in `current`, or null after deletion. Reload that version before retrying. Imports validate the entire schedule before writing, keep the last entry for each match ID and preserve scorer records.
 2. **Deliver** — Verify database parity before releasing the scoreboard.
 3. **Measure** — Measure score freshness separately from provider availability.
 4. **Expand** — Add a replayable scoring timeline and live spectator updates.
@@ -152,3 +152,6 @@ streamlit run main.py
 ```
 
 The application will open automatically in your browser at `http://localhost:8501`.
+
+
+For the PostgreSQL concurrency test, set `CRICKAZZ_TEST_DATABASE_URL` to an **empty, dedicated test database** before running `npm test`. For local PostgreSQL on `127.0.0.1` without TLS, append `?sslmode=disable`. Hosted connections require verified TLS.

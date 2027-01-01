@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import type { Match } from './scores.ts';
+import { page, type Cursor, type Match } from './scores.ts';
 
 export class PostgresScores {
   private readonly sql;
@@ -11,7 +11,9 @@ export class PostgresScores {
       host: endpoint.hostname, port: Number(endpoint.port || 5432),
       database: decodeURIComponent(endpoint.pathname.slice(1)),
       username: decodeURIComponent(endpoint.username), password: decodeURIComponent(endpoint.password),
-      ssl: { rejectUnauthorized: true }, prepare: false, max: 3, idle_timeout: 10, connect_timeout: 10,
+      ssl: endpoint.hostname === '127.0.0.1' && endpoint.searchParams.get('sslmode') === 'disable'
+        ? false : { rejectUnauthorized: true },
+      prepare: false, max: 3, idle_timeout: 10, connect_timeout: 10,
       onnotice: () => {},
     });
   }
@@ -24,6 +26,7 @@ export class PostgresScores {
         "homeScore" text NOT NULL, "awayScore" text NOT NULL, status text NOT NULL,
         source text NOT NULL CHECK (source IN ('scorer','cricbuzz')), "updatedAt" text NOT NULL
       )`;
+      await sql`ALTER TABLE matches ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 1`;
       await sql`CREATE TABLE IF NOT EXISTS feed_limits (name text PRIMARY KEY, last_sync timestamptz NOT NULL)`;
     });
   }
@@ -47,29 +50,40 @@ export class PostgresScores {
     await sql`INSERT INTO matches ${sql(rows.map(row => ({ ...row })))}
       ON CONFLICT(id) DO UPDATE SET competition=excluded.competition, home=excluded.home,
       away=excluded.away, "homeScore"=excluded."homeScore", "awayScore"=excluded."awayScore",
-      status=excluded.status, "updatedAt"=excluded."updatedAt"`;
+      status=excluded.status, "updatedAt"=excluded."updatedAt", revision=matches.revision+1
+      WHERE matches.source='cricbuzz' AND excluded.source='cricbuzz'`;
   }
 
-  async edit(id: string, row: Match, expected: string) {
+  async edit(id: string, row: Match, expected: number) {
     const result = await this.sql`UPDATE matches SET competition=${row.competition}, home=${row.home},
       away=${row.away}, "homeScore"=${row.homeScore}, "awayScore"=${row.awayScore},
-      status=${row.status}, "updatedAt"=${row.updatedAt}
-      WHERE id=${id} AND source='scorer' AND "updatedAt"=${expected}`;
+      status=${row.status}, "updatedAt"=${row.updatedAt}, revision=revision+1
+      WHERE id=${id} AND source='scorer' AND revision=${expected}`;
     return result.count === 1;
   }
 
-  async remove(id: string, expected: string) {
+  async remove(id: string, expected: number) {
     const result = await this.sql`DELETE FROM matches WHERE id=${id}
-      AND source='scorer' AND "updatedAt"=${expected}`;
+      AND source='scorer' AND revision=${expected}`;
     return result.count === 1;
   }
 
-  async board() {
+  async close() { await this.sql.end(); }
+
+  async current(id: string) {
+    const [row] = await this.sql`SELECT * FROM matches WHERE id=${id}`;
+    return row ?? null;
+  }
+
+  async board(cursor?: Cursor) {
     return this.sql.begin('isolation level repeatable read read only', async sql => {
-      const matches = await sql`SELECT * FROM matches ORDER BY "updatedAt" DESC, id LIMIT 100`;
+      const where = cursor
+        ? sql`WHERE "updatedAt" < ${cursor.updatedAt} OR ("updatedAt" = ${cursor.updatedAt} AND id > ${cursor.id})`
+        : sql``;
+      const matches = await sql<Match[]>`SELECT * FROM matches ${where} ORDER BY "updatedAt" DESC, id LIMIT 101`;
       const [summary] = await sql`SELECT COUNT(*)::int AS total,
         COUNT(DISTINCT competition)::int AS competitions FROM matches`;
-      return { matches, summary };
+      return { ...page(matches), summary };
     });
   }
 }

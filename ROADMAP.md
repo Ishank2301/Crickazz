@@ -10,11 +10,13 @@ The tasks below are proposed work. Complete each phase’s checks before expandi
 
 Make concurrent edits and provider imports predictable.
 
-- [ ] In `postgres.ts` and `scores.ts`, add a monotonic revision for scorer edits and deletes. The PostgreSQL adapter currently compares timestamps. Preserve the last server version so a stale client can display a conflict and reload.
-- [ ] Validate each Cricbuzz payload in `server.ts` before the batch write. Deduplicate match IDs, preserve scorer-owned rows and distinguish an empty schedule from a failed import. Keep the existing feed cooldown.
-- [ ] Add cursor pagination with a stable ID tie-breaker to `GET /api/matches`. Show recent-page size separately from the full competition totals.
+- [x] In `postgres.ts` and `scores.ts`, add a monotonic revision for scorer edits and deletes. Preserve the last server version so a stale client can display a conflict and reload.
+- [x] Validate each Cricbuzz payload in `server.ts` before the batch write. Deduplicate match IDs, preserve scorer-owned rows and distinguish an empty schedule from a failed import. Keep the existing feed cooldown.
+- [x] Add cursor pagination with a stable ID tie-breaker to `GET /api/matches`. Show recent-page size separately from the full competition totals.
 
 **Acceptance check** — With 105 matches and two scorers editing one revision, exactly one edit wins. A malformed feed changes no rows. Paging returns all 105 distinct matches under a fixed snapshot.
+
+**Phase 1 verification** — Run `npm run lint`, `npm run build` and `npm test` with a disposable PostgreSQL test URL. Six tests passed, covering duplicate feed entries, malformed schedules, scorer ownership, 105 tied match timestamps and two concurrent edits on both stores.
 
 ## Phase 2 · Production infrastructure and CI/CD
 
