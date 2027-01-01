@@ -22,11 +22,13 @@ Make concurrent edits and provider imports predictable.
 
 Verify database parity before releasing the scoreboard.
 
-- [ ] Reuse the Node builder and runner in `Dockerfile`. Add Docker Compose with a PostgreSQL health check and an optional local SQLite volume. Keep the Streamlit target out of the scorer deployment.
-- [ ] Add GitHub Actions for Node 24 with `npm ci`, `npm run lint`, `npm test` and `npm run build`. Extend `tests/score-store.test.ts` with the PostgreSQL store and a concurrency suite.
+- [x] Reuse the Node builder and runner in `Dockerfile`. Add Docker Compose with a PostgreSQL health check and an optional local SQLite volume. Keep the Streamlit target out of the scorer deployment.
+- [x] Add GitHub Actions for Node 24 with `npm ci`, `npm run lint`, `npm test` and `npm run build`. Extend `tests/score-store.test.ts` with the PostgreSQL store and a concurrency suite.
 - [ ] Use isolated Vercel and Neon preview settings. Exercise the `api/index.mjs` handler from a narrow mobile viewport, then restore the prior client against the expanded schema before promoting.
 
 **Acceptance check** — Both storage profiles agree on matches, totals and conflict status. Unauthenticated writes fail, while a second browser sees a committed score after reload.
+
+**Phase 2 implementation** — The release workflow checks both database engines and waits for service readiness. Hosted rollback is a separate operational check.
 
 ## Phase 3 · Observability and benchmarking
 

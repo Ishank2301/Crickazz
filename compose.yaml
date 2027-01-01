@@ -1,0 +1,46 @@
+x-app: &app
+  build:
+    context: .
+  healthcheck:
+    test:
+      - CMD-SHELL
+      - >-
+        node -e "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(+!r.ok))"
+    interval: 4s
+    retries: 20
+    timeout: 3s
+services:
+  db:
+    profiles: [postgres]
+    ports: ["127.0.0.1::5432", "127.0.0.1:3000:3000"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ci
+      POSTGRES_DB: ci
+      POSTGRES_PASSWORD: ${PG_TEST_PASSWORD:-}
+    healthcheck:
+      test: [CMD, pg_isready, -U, ci, -d, ci]
+      interval: 2s
+      retries: 30
+      timeout: 3s
+    tmpfs:
+      - /var/lib/postgresql/data
+  postgres-app:
+    <<: *app
+    profiles: [postgres]
+    depends_on:
+      db:
+        condition: service_healthy
+    network_mode: service:db
+    environment:
+      SCORER_TOKEN: ${SCORER_TOKEN:-}
+      DATABASE_URL: postgresql://ci:${PG_TEST_PASSWORD:-}@127.0.0.1:5432/ci?sslmode=disable
+  sqlite:
+    <<: *app
+    profiles: [sqlite]
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["records:/data"]
+    environment:
+      SCORER_TOKEN: ${SCORER_TOKEN:-}
+volumes:
+  records:

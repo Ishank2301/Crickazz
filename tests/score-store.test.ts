@@ -82,6 +82,8 @@ async function exercise(store: ScoreStore | PostgresScores) {
     assert.equal((await store.current(row.id))?.revision, 2);
     assert.equal(await store.remove(row.id, 1), false);
     assert.equal(await store.remove(row.id, 2), true);
+    assert.equal((await store.board()).summary?.total, 104);
+    assert.equal(await store.edit(row.id, row, 2), false);
   } finally {
     if (store instanceof PostgresScores) {
       for (const row of rows) await store.remove(row.id, 1);

@@ -21,7 +21,10 @@ FROM node:24-alpine AS node-builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY . .
+COPY index.html firebase-applet-config.json tsconfig*.json *.ts ./
+COPY src ./src
+COPY tests ./tests
+COPY api ./api
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24-alpine AS node-runner

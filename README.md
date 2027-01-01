@@ -155,3 +155,13 @@ The application will open automatically in your browser at `http://localhost:850
 
 
 For the PostgreSQL concurrency test, set `CRICKAZZ_TEST_DATABASE_URL` to an **empty, dedicated test database** before running `npm test`. For local PostgreSQL on `127.0.0.1` without TLS, append `?sslmode=disable`. Hosted connections require verified TLS.
+
+## Containers and release checks
+
+Use one profile at a time. Set `SCORER_TOKEN` to a new 48-byte random hexadecimal value. The PostgreSQL profile also needs a disposable hexadecimal `PG_TEST_PASSWORD`. Never reuse hosted credentials.
+
+- `docker compose --profile sqlite up --build --wait` keeps records on the named volume.
+- `docker compose --profile postgres up --build --wait` runs a temporary database in memory. The server shares its loopback interface. Stopping PostgreSQL discards these test records.
+- Open http://127.0.0.1:3000 and check `/api/health`. Run `docker compose --profile sqlite down` or `docker compose --profile postgres down` before switching.
+
+GitHub checks build the browser client and run the persistence tests with no provider tokens. Preview releases use a different token and database. Verify anonymous denial, create, reload and delete with synthetic data before promoting. Preserve the previous Vercel deployment and roll it back as a unit. Keep the additive tables and columns during rollback.

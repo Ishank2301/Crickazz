@@ -17,3 +17,11 @@ yarn-error.log*
 **/*.sqlite3*
 /data
 **/node_modules
+**/.vercel
+**/*.sqlite*
+**/*.db
+**/*.pem
+**/*.key
+**/*.zip
+**/__pycache__
+**/.venv
